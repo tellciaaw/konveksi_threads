@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": ".test-dist",
+    "rootDir": "."
+  },
+  "include": [
+    "tests/**/*.ts",
+    "src/types/**/*.ts",
+    "src/data/**/*.ts",
+    "src/shared/utils/**/*.ts",
+    "src/shared/api/contracts.ts",
+    "src/features/auth/accessGuard.ts",
+    "src/features/chat/chatService.ts"
+  ]
+}

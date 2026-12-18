@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "ThreadKonveksi",
-    "slug": "ThreadKonveksi",
+    "slug": "threadkonveksi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -20,6 +20,16 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "scheme": "threadkonveksi",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ThreadKonveksi memerlukan akses foto untuk melampirkan gambar referensi desain."
+        }
+      ],
+      "expo-router"
+    ]
   }
 }
