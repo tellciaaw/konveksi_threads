@@ -119,7 +119,7 @@ export default function ThreadDetailScreen() {
           <View>
             <ThreadBody
               thread={thread}
-              meId={currentUser.id}
+              meId={currentUser?.id ?? ''}
               onLike={() => toggleThreadLike(thread.id)}
               onOpenOrder={() => router.push(`/order/${thread.id}`)}
               onOpenVendor={(vendorId) => router.push(`/vendor/${vendorId}`)}
@@ -158,12 +158,12 @@ export default function ThreadDetailScreen() {
           <ReplyItem
             reply={item}
             thread={thread}
-            meId={currentUser.id}
+            meId={currentUser?.id ?? ''}
             isLast={index === replies.length - 1}
             onLike={() => toggleReplyLike(thread.id, item.id)}
             onDeal={() => confirmDeal(item)}
             onChatVendor={
-              item.author.role === 'vendor' && item.author.id !== currentUser.id
+              item.author.role === 'vendor' && item.author.id !== currentUser?.id
                 ? () => handleChatVendor(item)
                 : undefined
             }
@@ -177,16 +177,18 @@ export default function ThreadDetailScreen() {
         contentContainerStyle={{ paddingBottom: 16 }}
       />
 
-      <ReplyComposer
-        thread={thread}
-        user={currentUser}
-        autoFocus={focusComposer === '1'}
-        onSubmit={async (input) => {
-          const ok = await addReply(thread.id, input);
-          if (ok) setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 150);
-          return ok;
-        }}
-      />
+      {currentUser ? (
+        <ReplyComposer
+          thread={thread}
+          user={currentUser}
+          autoFocus={focusComposer === '1'}
+          onSubmit={async (input) => {
+            const ok = await addReply(thread.id, input);
+            if (ok) setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 150);
+            return ok;
+          }}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

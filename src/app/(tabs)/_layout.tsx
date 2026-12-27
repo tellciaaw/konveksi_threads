@@ -1,43 +1,70 @@
-import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import React from 'react';
 import { useAuth } from '../../features/auth/AuthContext';
-import { useChat } from '../../features/chat/ChatContext';
 import { useThreads } from '../../features/threads/ThreadsContext';
 import { colors } from '../../shared/theme';
 
-export default function TabLayout() {
-  const { threads } = useThreads();
-  const { currentUser } = useAuth();
-  const { totalUnreadCount } = useChat();
+function resolveIconColor(color: unknown): string {
+  return typeof color === 'string' && color.length > 0 ? color : colors.text;
+}
 
-  const activeOrders = threads.filter(
+export default function TabLayout() {
+  const { currentUser } = useAuth();
+  const { threads } = useThreads();
+
+  const activeProductionCount = threads.filter(
     (t) =>
+      Boolean(currentUser?.id) &&
       t.status === 'In Progress' &&
       t.production &&
-      (t.author.id === currentUser.id || t.production.vendor.id === currentUser.id),
+      (t.author.id === currentUser?.id || t.production.vendor.id === currentUser?.id),
   ).length;
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.text,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarHideOnKeyboard: true,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.border },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Beranda',
-          tabBarIcon: ({ focused, color }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
               name={focused ? 'home' : 'home-outline'}
-              size={23}
-              color={typeof color === 'string' ? color : colors.text}
+              size={size}
+              color={resolveIconColor(color)}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="create"
+        options={{
+          title: 'Buat Utas',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'add-circle' : 'add-circle-outline'}
+              size={size}
+              color={resolveIconColor(color)}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="orders"
+        options={{
+          title: 'Produksi',
+          tabBarBadge: activeProductionCount > 0 ? activeProductionCount : undefined,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'construct' : 'construct-outline'}
+              size={size}
+              color={resolveIconColor(color)}
             />
           ),
         }}
@@ -46,41 +73,11 @@ export default function TabLayout() {
         name="messages"
         options={{
           title: 'Pesan',
-          tabBarBadge: totalUnreadCount > 0 ? totalUnreadCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.accent },
-          tabBarIcon: ({ focused, color }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
               name={focused ? 'chatbubbles' : 'chatbubbles-outline'}
-              size={23}
-              color={typeof color === 'string' ? color : colors.text}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="create"
-        options={{
-          title: 'Buat',
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons
-              name={focused ? 'add-circle' : 'add-circle-outline'}
-              size={27}
-              color={typeof color === 'string' ? color : colors.text}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: 'Pesanan',
-          tabBarBadge: activeOrders > 0 ? activeOrders : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.accent },
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons
-              name={focused ? 'receipt' : 'receipt-outline'}
-              size={23}
-              color={typeof color === 'string' ? color : colors.text}
+              size={size}
+              color={resolveIconColor(color)}
             />
           ),
         }}
@@ -89,11 +86,11 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Profil',
-          tabBarIcon: ({ focused, color }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
               name={focused ? 'person' : 'person-outline'}
-              size={23}
-              color={typeof color === 'string' ? color : colors.text}
+              size={size}
+              color={resolveIconColor(color)}
             />
           ),
         }}

@@ -13,6 +13,7 @@ import type { VendorSummary } from '../../types';
 
 export default function ProfileScreen() {
   const { currentUser, users, switchUser, getUserById } = useAuth();
+  const meId = currentUser?.id ?? '';
   const { threads } = useThreads();
   const { blockedUsers, unblockUser, openVendorChat } = useChat();
   const [vendors, setVendors] = useState<VendorSummary[]>([]);
@@ -21,30 +22,46 @@ export default function ProfileScreen() {
     repositories.vendors.listVendors().then(setVendors).catch(() => {});
   }, []);
 
-  const myThreads = threads.filter((t) => t.author.id === currentUser.id).length;
-  const myReplies = threads.reduce(
-    (sum, t) => sum + t.replies.filter((r) => r.author.id === currentUser.id).length,
-    0,
-  );
-  const myOrders = threads.filter(
-    (t) => t.production && (t.author.id === currentUser.id || t.production.vendor.id === currentUser.id),
-  ).length;
+  const myThreads = meId ? threads.filter((t) => t.author.id === meId).length : 0;
+  const myReplies = meId
+    ? threads.reduce(
+        (sum, t) => sum + t.replies.filter((r) => r.author.id === meId).length,
+        0,
+      )
+    : 0;
+  const myOrders = meId
+    ? threads.filter(
+        (t) => t.production && (t.author.id === meId || t.production.vendor.id === meId),
+      ).length
+    : 0;
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title="Profil" />
+      <ScreenHeader
+        title="Profil"
+        right={
+          <Pressable
+            onPress={() => router.push('/register')}
+            style={styles.registerBtn}
+            accessibilityRole="button"
+          >
+            <Ionicons name="person-add-outline" size={14} color={colors.onPrimary} />
+            <Text style={styles.registerBtnText}>Daftar</Text>
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.me}>
           <Avatar user={currentUser} size={64} />
           <View style={styles.meText}>
             <View style={styles.nameRow}>
-              <Text style={styles.name}>{currentUser.name}</Text>
-              {currentUser.role === 'vendor' && currentUser.verified ? <VendorBadge /> : null}
+              <Text style={styles.name}>{currentUser?.name ?? 'Pengguna'}</Text>
+              {currentUser?.role === 'vendor' && currentUser.verified ? <VendorBadge /> : null}
             </View>
             <Text style={styles.handle}>
-              @{currentUser.handle} · {currentUser.city}
+              @{currentUser?.handle ?? 'user'} · {currentUser?.city ?? 'Indonesia'}
             </Text>
-            {currentUser.bio ? <Text style={styles.bio}>{currentUser.bio}</Text> : null}
+            {currentUser?.bio ? <Text style={styles.bio}>{currentUser.bio}</Text> : null}
           </View>
         </View>
 
@@ -77,7 +94,7 @@ export default function ProfileScreen() {
         </Text>
 
         {users.map((u) => {
-          const active = u.id === currentUser.id;
+          const active = u.id === meId;
           return (
             <Pressable
               key={u.id}
@@ -105,7 +122,7 @@ export default function ProfileScreen() {
             vendor={v}
             onOpenDetail={() => router.push(`/vendor/${v.user.id}`)}
             onChat={
-              v.user.id !== currentUser.id
+              v.user.id !== meId
                 ? async () => {
                     const conv = await openVendorChat({ vendorId: v.user.id });
                     if (conv) router.push(`/chat/${conv.id}`);
@@ -178,4 +195,14 @@ const styles = StyleSheet.create({
   accountActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   accName: { fontSize: 14, fontWeight: '700', color: colors.text },
   accRole: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
+  registerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.primary,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+  },
+  registerBtnText: { fontSize: 12, fontWeight: '700', color: colors.onPrimary },
 });

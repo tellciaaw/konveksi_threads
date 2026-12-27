@@ -89,6 +89,7 @@ export function ThreadsProvider({ children }: { children: React.ReactNode }) {
       refresh,
       getThread: (id) => threads.find((t) => t.id === id),
       createThread: async (input) => {
+        if (!currentUser) return null;
         try {
           const created = await repositories.threads.createThread(input, currentUser);
           upsert(created);
@@ -99,6 +100,7 @@ export function ThreadsProvider({ children }: { children: React.ReactNode }) {
         }
       },
       addReply: async (threadId, input) => {
+        if (!currentUser) return false;
         try {
           upsert(await repositories.threads.addReply(threadId, input, currentUser));
           return true;
@@ -108,6 +110,7 @@ export function ThreadsProvider({ children }: { children: React.ReactNode }) {
         }
       },
       toggleThreadLike: async (threadId) => {
+        if (!currentUser?.id) return;
         try {
           upsert(await repositories.threads.toggleThreadLike(threadId, currentUser.id));
         } catch (e) {
@@ -115,6 +118,7 @@ export function ThreadsProvider({ children }: { children: React.ReactNode }) {
         }
       },
       toggleReplyLike: async (threadId, replyId) => {
+        if (!currentUser?.id) return;
         try {
           upsert(await repositories.threads.toggleReplyLike(threadId, replyId, currentUser.id));
         } catch (e) {
@@ -122,6 +126,7 @@ export function ThreadsProvider({ children }: { children: React.ReactNode }) {
         }
       },
       selectOffer: async (threadId, replyId) => {
+        if (!currentUser?.id) return false;
         try {
           upsert(await repositories.threads.selectOffer(threadId, replyId, currentUser.id));
           return true;
@@ -131,6 +136,7 @@ export function ThreadsProvider({ children }: { children: React.ReactNode }) {
         }
       },
       advanceProduction: async (threadId, note) => {
+        if (!currentUser?.id) return false;
         try {
           upsert(await repositories.threads.advanceProduction(threadId, currentUser.id, note));
           return true;

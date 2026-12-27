@@ -36,11 +36,12 @@ export default function ShareThreadModal() {
 
   const selectedThread = threads.find((t) => t.id === selectedThreadId);
 
+  const meId = currentUser?.id ?? '';
   const convOptions = useMemo(
     () =>
       conversations.map((c) => {
         const others = c.participantIds
-          .filter((id) => id !== currentUser.id)
+          .filter((id) => id !== meId)
           .map((id) => users.find((u) => u.id === id)?.name ?? 'Pengguna');
         const label =
           c.scope === 'private_group'
@@ -52,7 +53,7 @@ export default function ShareThreadModal() {
           badge: c.scope === 'vendor_direct' ? 'Vendor' : c.scope === 'private_group' ? 'Grup' : 'DM',
         };
       }),
-    [conversations, currentUser.id, users],
+    [conversations, meId, users],
   );
 
   const handleShare = async () => {

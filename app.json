@@ -29,7 +29,8 @@
           "photosPermission": "ThreadKonveksi memerlukan akses foto untuk melampirkan gambar referensi desain."
         }
       ],
-      "expo-router"
+      "expo-router",
+      "expo-sqlite"
     ]
   }
 }

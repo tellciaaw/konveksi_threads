@@ -13,6 +13,7 @@ import { PRODUCTION_STAGES } from '../../types';
 export default function OrdersScreen() {
   const { threads } = useThreads();
   const { currentUser } = useAuth();
+  const meId = currentUser?.id ?? '';
   const { openVendorChat } = useChat();
 
   const orders = useMemo(
@@ -20,8 +21,9 @@ export default function OrdersScreen() {
       threads
         .filter(
           (t) =>
+            Boolean(meId) &&
             t.production &&
-            (t.author.id === currentUser.id || t.production.vendor.id === currentUser.id),
+            (t.author.id === meId || t.production.vendor.id === meId),
         )
         .sort((a, b) => {
           if (a.status !== b.status) return a.status === 'In Progress' ? -1 : 1;
@@ -29,13 +31,13 @@ export default function OrdersScreen() {
           const lb = b.production!.updates[b.production!.updates.length - 1].createdAt;
           return lb.localeCompare(la);
         }),
-    [threads, currentUser.id],
+    [threads, meId],
   );
 
   const openChatForOrder = async (threadId: string) => {
     const thread = orders.find((t) => t.id === threadId);
-    if (!thread?.production) return;
-    if (currentUser.id !== thread.author.id) {
+    if (!thread?.production || !meId) return;
+    if (meId !== thread.author.id) {
       // Bila login sebagai vendor, cari percakapan yang terkait thread ini
       const conv = await openVendorChat({ vendorId: thread.production.vendor.id, thread });
       if (conv) router.push(`/chat/${conv.id}`);
@@ -50,7 +52,7 @@ export default function OrdersScreen() {
       <ScreenHeader
         title="Pesanan"
         subtitle={
-          currentUser.role === 'vendor' ? 'Pesanan yang Anda kerjakan' : 'Pesanan yang sudah deal'
+          currentUser?.role === 'vendor' ? 'Pesanan yang Anda kerjakan' : 'Pesanan yang sudah deal'
         }
       />
       <FlatList
@@ -68,7 +70,7 @@ export default function OrdersScreen() {
           const p = item.production!;
           const progress = p.stageIndex / (PRODUCTION_STAGES.length - 1);
           const lastUpdate = p.updates[p.updates.length - 1];
-          const counterpart = currentUser.id === item.author.id ? p.vendor : item.author;
+          const counterpart = meId === item.author.id ? p.vendor : item.author;
           return (
             <Pressable
               onPress={() => router.push(`/order/${item.id}`)}
@@ -82,7 +84,7 @@ export default function OrdersScreen() {
                     {item.title}
                   </Text>
                   <Text style={styles.sub}>
-                    {item.rfqCode} · {currentUser.id === item.author.id ? 'Vendor' : 'Klien'}:{' '}
+                    {item.rfqCode} · {meId === item.author.id ? 'Vendor' : 'Klien'}:{' '}
                     {counterpart.name}
                   </Text>
                 </View>
@@ -102,7 +104,7 @@ export default function OrdersScreen() {
                 <Text style={[styles.meta, { flex: 1 }]} numberOfLines={1}>
                   Update {timeAgo(lastUpdate.createdAt)} lalu: {lastUpdate.note}
                 </Text>
-                {currentUser.id === item.author.id ? (
+                {meId === item.author.id ? (
                   <Pressable
                     onPress={() => openChatForOrder(item.id)}
                     style={styles.chatPill}

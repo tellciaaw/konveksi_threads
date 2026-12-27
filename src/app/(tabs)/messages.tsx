@@ -191,7 +191,7 @@ export default function MessagesInboxScreen() {
           renderItem={({ item }) => (
             <ConversationListItem
               conversation={item}
-              meId={currentUser.id}
+              meId={currentUser?.id ?? ''}
               users={users}
               onPress={() => router.push(`/chat/${item.id}`)}
             />

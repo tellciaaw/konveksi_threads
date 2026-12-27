@@ -42,9 +42,10 @@ export default function OrderDetailScreen() {
     );
   }
 
+  const meId = currentUser?.id ?? '';
   const p = thread.production;
-  const isVendor = p.vendor.id === currentUser.id;
-  const isClient = thread.author.id === currentUser.id;
+  const isVendor = Boolean(meId) && p.vendor.id === meId;
+  const isClient = Boolean(meId) && thread.author.id === meId;
   const nextStage = PRODUCTION_STAGES[p.stageIndex + 1];
   const canAdvance = isVendor && thread.status === 'In Progress' && !!nextStage;
 
