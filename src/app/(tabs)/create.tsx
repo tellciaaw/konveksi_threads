@@ -114,7 +114,7 @@ export default function CreateThreadScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
-      <ScreenHeader title="Buat Utas Pesanan" subtitle={`Sebagai ${currentUser.name}`} />
+      <ScreenHeader title="Buat Utas Pesanan" subtitle={`Sebagai ${currentUser?.name ?? 'Pengguna'}`} />
       <ScrollView
         contentContainerStyle={styles.form}
         keyboardShouldPersistTaps="handled"

@@ -121,10 +121,11 @@ export default function ChatRoomScreen() {
     );
   }
 
+  const meId = currentUser?.id ?? '';
   const isVendorDirect = conversation.scope === 'vendor_direct';
   const isGroup = conversation.scope === 'private_group';
   const otherUsers = conversation.participantIds
-    .filter((id) => id !== currentUser.id)
+    .filter((id) => id !== meId)
     .map((id) => users.find((u) => u.id === id))
     .filter((u): u is User => Boolean(u));
 
@@ -139,7 +140,7 @@ export default function ChatRoomScreen() {
       : `@${primaryOther?.handle ?? ''} · Diskusi pribadi`;
 
   const typingUsers = conversation.typingUserIds
-    .filter((id) => id !== currentUser.id)
+    .filter((id) => id !== meId)
     .map((id) => users.find((u) => u.id === id))
     .filter((u): u is User => Boolean(u));
 
@@ -248,7 +249,7 @@ export default function ChatRoomScreen() {
               <MessageBubble
                 message={item}
                 sender={sender}
-                isMine={item.senderId === currentUser.id}
+                isMine={item.senderId === meId}
                 showSenderName={isGroup}
                 onReply={() =>
                   setReplyTarget({

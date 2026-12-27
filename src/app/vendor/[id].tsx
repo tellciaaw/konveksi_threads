@@ -79,7 +79,7 @@ export default function VendorDetailScreen() {
   }
 
   const { user, profile } = vendor;
-  const isSelf = currentUser.id === user.id;
+  const isSelf = currentUser?.id === user.id;
 
   const startDirectChat = async (threadId?: string) => {
     const thread = threadId ? threads.find((t) => t.id === threadId) : undefined;

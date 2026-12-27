@@ -74,10 +74,11 @@ export default function RoomSettingsModal() {
     );
   }
 
+  const meId = currentUser?.id ?? '';
   const isGroup = conversation.scope === 'private_group';
-  const isAdmin = conversation.adminIds.includes(currentUser.id);
-  const mySettings = conversation.participantSettings[currentUser.id] ?? {
-    userId: currentUser.id,
+  const isAdmin = conversation.adminIds.includes(meId);
+  const mySettings = conversation.participantSettings[meId] ?? {
+    userId: meId,
     muted: false,
     notificationLevel: 'all' as NotificationLevel,
   };
@@ -87,7 +88,7 @@ export default function RoomSettingsModal() {
     .filter((u): u is User => Boolean(u));
 
   const otherDirectUser = !isGroup
-    ? members.find((u) => u.id !== currentUser.id)
+    ? members.find((u) => u.id !== meId)
     : undefined;
 
   const handleToggleBlock = (target: User) => {
@@ -107,7 +108,7 @@ export default function RoomSettingsModal() {
   };
 
   const handleRemoveMember = (target: User) => {
-    const isSelf = target.id === currentUser.id;
+    const isSelf = target.id === meId;
     Alert.alert(
       isSelf ? 'Keluar dari grup?' : `Keluarkan ${target.name}?`,
       isSelf
@@ -226,7 +227,7 @@ export default function RoomSettingsModal() {
               const memberIsAdmin = conversation.adminIds.includes(m.id);
               const canRemove =
                 conversation.participantIds.length > 2 &&
-                ((isAdmin && m.id !== currentUser.id) || m.id === currentUser.id);
+                ((isAdmin && m.id !== meId) || m.id === meId);
 
               return (
                 <View key={m.id} style={styles.memberRow}>
@@ -234,7 +235,7 @@ export default function RoomSettingsModal() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.memberName}>
                       {m.name}
-                      {m.id === currentUser.id ? ' (Anda)' : ''}
+                      {m.id === meId ? ' (Anda)' : ''}
                     </Text>
                     <Text style={styles.cardSub}>
                       {memberIsAdmin ? 'Admin grup' : 'Anggota'} · @{m.handle}
@@ -246,7 +247,7 @@ export default function RoomSettingsModal() {
                       style={styles.removeBtn}
                     >
                       <Text style={styles.removeBtnText}>
-                        {m.id === currentUser.id ? 'Keluar' : 'Keluarkan'}
+                        {m.id === meId ? 'Keluar' : 'Keluarkan'}
                       </Text>
                     </Pressable>
                   ) : null}

@@ -30,7 +30,7 @@ export default function HomeScreen() {
   const [vendors, setVendors] = useState<VendorSummary[]>([]);
 
   useEffect(() => {
-    repositories.vendors.listVendors().then(setVendors).catch(() => {});
+    repositories.vendors.listVendors().then(setVendors).catch(() => { });
   }, []);
 
   const data = useMemo(
@@ -149,18 +149,18 @@ export default function HomeScreen() {
           renderItem={({ item }) => (
             <ThreadCard
               thread={item}
-              meId={currentUser.id}
+              meId={currentUser?.id ?? ''}
               onOpen={() => router.push(`/thread/${item.id}`)}
-              onQuickReply={() =>
-                router.push({ pathname: '/thread/[id]', params: { id: item.id, focusComposer: '1' } })
-              }
-              onLike={() => toggleThreadLike(item.id)}
-              onShare={() =>
-                router.push({ pathname: '/chat/share-thread', params: { threadId: item.id } })
-              }
-              onChatVendor={(vendorId) => handleChatVendor(item.id, vendorId)}
-            />
-          )}
+                          onQuickReply={() =>
+                            router.push({ pathname: '/thread/[id]', params: { id: item.id, focusComposer: '1' } })
+                          }
+                          onLike={() => toggleThreadLike(item.id)}
+                          onShare={() =>
+                            router.push({ pathname: '/chat/share-thread', params: { threadId: item.id } })
+                          }
+                          onChatVendor={(vendorId) => handleChatVendor(item.id, vendorId)}
+                        />
+                        )}
           contentContainerStyle={{ paddingBottom: 24 }}
         />
       )}

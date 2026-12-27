@@ -24,12 +24,13 @@ export default function NewPrivateChatModal() {
   const [initialMessage, setInitialMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const meId = currentUser?.id ?? '';
   const candidates = useMemo(
     () =>
       users.filter(
-        (u) => u.id !== currentUser.id && !isUserBlocked(u.id),
+        (u) => u.id !== meId && !isUserBlocked(u.id),
       ),
-    [users, currentUser.id, isUserBlocked],
+    [users, meId, isUserBlocked],
   );
 
   const isGroup = selectedIds.length > 1;
